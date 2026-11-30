@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ErrorState, Pager, SectionCard } from "@/components/admin/AdminUi";
 import { RunsTable, type RunRow } from "@/components/admin/RunsTable";
-import { adminRpc, asPage, pageParam, requireAdmin, strParam, UUID_RE, type Page } from "@/lib/server/admin";
+import { adminRpc, asPage, pageParam, requireAdmin, strParam, UUID_RE, redirectIfPastEnd, type Page } from "@/lib/server/admin";
 
 export const metadata = { title: "Runs" };
 const LIMIT = 25;
@@ -18,6 +18,7 @@ export default async function AdminRuns({ searchParams }: { searchParams: Promis
   const { supabase } = await requireAdmin();
   const res = await adminRpc<Page<RunRow>>(supabase, "admin_list_runs", { p_user: user || null, p_status: status || null, p_search: q || null, p_limit: LIMIT, p_offset: (page - 1) * LIMIT });
   const data = asPage<RunRow>(res.data, LIMIT);
+  if (!res.error) redirectIfPastEnd("/admin/runs", { q, status, user }, page, data.total, LIMIT);
 
   return (
     <SectionCard

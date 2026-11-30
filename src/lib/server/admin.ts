@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
 import { requireUser } from "../supabase/server";
 
 /**
@@ -79,3 +80,13 @@ export function strParam(v: string | string[] | undefined, max = 200): string {
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** If ?page= is past the last page (e.g. an old link after data changed), send the admin to the last real page. */
+export function redirectIfPastEnd(basePath: string, params: Record<string, string>, page: number, total: number, limit: number) {
+  const last = Math.max(1, Math.ceil(total / limit));
+  if (page <= last) return;
+  const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
+  if (last > 1) q.set("page", String(last));
+  const s = q.toString();
+  redirect(s ? `${basePath}?${s}` : basePath);
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { timeAgo } from "@/components/ui";
 import { AdminBadge, EmptyState, ErrorState, Pager, SectionCard, Th, fmt, num } from "@/components/admin/AdminUi";
-import { adminRpc, asPage, pageParam, requireAdmin, strParam, type Page } from "@/lib/server/admin";
+import { adminRpc, asPage, pageParam, requireAdmin, strParam, redirectIfPastEnd, type Page } from "@/lib/server/admin";
 
 export const metadata = { title: "Users" };
 const LIMIT = 25;
@@ -15,6 +15,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const { supabase } = await requireAdmin();
   const res = await adminRpc<Page<UserRow>>(supabase, "admin_list_users", { p_search: q || null, p_limit: LIMIT, p_offset: (page - 1) * LIMIT });
   const data = asPage<UserRow>(res.data, LIMIT);
+  if (!res.error) redirectIfPastEnd("/admin/users", { q }, page, data.total, LIMIT);
 
   return (
     <SectionCard

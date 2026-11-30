@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { timeAgo } from "@/components/ui";
 import { EmptyState, ErrorState, Pager, SectionCard, Th } from "@/components/admin/AdminUi";
-import { adminRpc, asPage, pageParam, requireAdmin, type Page } from "@/lib/server/admin";
+import { adminRpc, asPage, pageParam, requireAdmin, redirectIfPastEnd, type Page } from "@/lib/server/admin";
 
 export const metadata = { title: "Activity" };
 const LIMIT = 50;
@@ -23,6 +23,7 @@ export default async function AdminActivity({ searchParams }: { searchParams: Pr
   const { supabase } = await requireAdmin();
   const res = await adminRpc<Page<Event>>(supabase, "admin_list_audit", { p_limit: LIMIT, p_offset: (page - 1) * LIMIT });
   const data = asPage<Event>(res.data, LIMIT);
+  if (!res.error) redirectIfPastEnd("/admin/activity", {}, page, data.total, LIMIT);
   return (
     <SectionCard title="Activity log" subtitle="Audit events from every user: research runs, edits, sends, settings and admin changes.">
       {res.error ? (
