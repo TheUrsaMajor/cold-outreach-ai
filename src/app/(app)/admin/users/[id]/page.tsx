@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Stat, timeAgo } from "@/components/ui";
 import { AdminBadge, ErrorState, Pager, SectionCard, dateTime, fmt, num, pct } from "@/components/admin/AdminUi";
 import { RunsTable, type RunRow } from "@/components/admin/RunsTable";
-import { adminRpc, asPage, pageParam, requireAdmin, UUID_RE, type Page } from "@/lib/server/admin";
+import { adminRpc, asPage, pageParam, requireAdmin, UUID_RE, redirectIfPastEnd, type Page } from "@/lib/server/admin";
 
 export const metadata = { title: "User" };
 const LIMIT = 20;
@@ -31,6 +31,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
   const s = u.stats ?? {};
   const rbs = s.runs_by_status ?? {};
   const runPage = asPage<RunRow>(runs.data, LIMIT);
+  if (!runs.error) redirectIfPastEnd(`/admin/users/${id}`, {}, page, runPage.total, LIMIT);
   const activity = Array.isArray(u.recent_activity) ? u.recent_activity : [];
 
   return (

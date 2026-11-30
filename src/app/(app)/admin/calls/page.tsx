@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { timeAgo } from "@/components/ui";
 import { EmptyState, ErrorState, Pager, SectionCard, Th, duration, fmt, num } from "@/components/admin/AdminUi";
-import { adminRpc, asPage, pageParam, requireAdmin, strParam, UUID_RE, type Page } from "@/lib/server/admin";
+import { adminRpc, asPage, pageParam, requireAdmin, strParam, UUID_RE, redirectIfPastEnd, type Page } from "@/lib/server/admin";
 
 export const metadata = { title: "AI calls" };
 const LIMIT = 50;
@@ -20,6 +20,7 @@ export default async function AdminCalls({ searchParams }: { searchParams: Promi
   const { supabase } = await requireAdmin();
   const res = await adminRpc<Page<Call>>(supabase, "admin_list_ai_calls", { p_user: user || null, p_provider: provider || null, p_failed_only: failed === "1", p_limit: LIMIT, p_offset: (page - 1) * LIMIT });
   const data = asPage<Call>(res.data, LIMIT);
+  if (!res.error) redirectIfPastEnd("/admin/calls", { provider, failed, user }, page, data.total, LIMIT);
 
   return (
     <SectionCard
