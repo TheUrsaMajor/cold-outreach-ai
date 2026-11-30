@@ -62,6 +62,19 @@ docs/SCALING.md      1,000 runs a day analysis
 docs/TESTING.md      real-site and failure-case test results
 ```
 
+## Admin dashboard (`/admin`)
+
+Admins get an **Admin** link in the top bar. Everyone else gets a 404 on `/admin`.
+
+* **Overview:** users (new and active), runs, prospects, drafted, sent and replied emails, tokens and estimated spend. Also the AI error rate, fallback rate (first model failed), template-fallback rate, run failure rate and contact hit rate. Daily charts for runs, AI calls and tokens (7, 14, 30 or 90 days). Usage by provider and model, the latest AI errors, and **free-tier headroom** per model (Groq first). Headroom compares the rolling 24h requests and tokens, and the busiest minute (RPM and TPM), with each provider's published free limits.
+* **Users:** every registered user with their prospects, runs, failed runs, emails and tokens. Searchable and paginated. Each user's page shows their stats, every run (paginated) and recent activity.
+* **Runs:** all runs across users, filterable by status and domain. Each run's page shows the full AI fallback chain (each attempt, its error, tokens, latency and cost), the contacts and founders found, the facts used, the generated emails and the crawled pages.
+* **AI calls:** every model request, with filters for provider, failed only and per user.
+* **Activity:** the audit log across all users.
+* **Admins:** add an admin by the email of a registered user, and remove admins. The last admin can't be removed. Every grant and removal is written to the audit log.
+
+**How access is enforced.** Admins are listed in `public.admins`, a table with RLS and no write policies. All admin data comes from `SECURITY DEFINER` database functions (`admin_*`). Each one first checks that `auth.uid()` is in `public.admins`, so the check holds even if the UI were bypassed. The service-role key is never used. The server checks again in the `/admin` layout and in the `/api/admin/*` routes, and nothing from the client is trusted. Removing an admin locks the table, so two admins removing each other at the same time can't leave zero admins. To create the first admin, run this once in the SQL editor: `insert into public.admins (user_id) select id from auth.users where lower(email) = 'you@example.com';`
+
 ## Running locally
 
 ```bash

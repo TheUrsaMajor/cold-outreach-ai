@@ -39,11 +39,11 @@ export function estimateCostUsd(model: string, promptTokens: number, completionT
 }
 
 /** Documented free-tier limits (check provider consoles; they change). Used for the usage page meters. */
-export const FREE_TIER_LIMITS: Record<string, { rpm?: number; rpd?: number; tpm?: number; note: string }> = {
+export const FREE_TIER_LIMITS: Record<string, { rpm?: number; rpd?: number; tpm?: number; tpd?: number; note: string }> = {
   "gemini-3.5-flash": { rpm: 10, rpd: 250, tpm: 250_000, note: "Google AI Studio free tier (approx.)" },
   "gemini-3.5-flash-lite": { rpm: 15, rpd: 1000, tpm: 250_000, note: "Google AI Studio free tier (approx.)" },
-  "qwen/qwen3.8-27b": { rpm: 60, rpd: 1000, tpm: 6_000, note: "Groq free tier (approx.)" },
-  "openai/gpt-oss-120b": { rpm: 30, rpd: 1000, tpm: 8_000, note: "Groq free tier" },
+  "qwen/qwen3.8-27b": { rpm: 60, rpd: 1000, tpm: 6_000, tpd: 500_000, note: "Groq free tier (approx.)" },
+  "openai/gpt-oss-120b": { rpm: 30, rpd: 1000, tpm: 8_000, tpd: 200_000, note: "Groq free tier" },
   "nvidia/nemotron-3-ultra-550b-a55b:free": { rpm: 20, rpd: 50, note: "OpenRouter free models share 50/day (1000/day with $10 credit)" },
   "google/gemma-4-31b-it:free": { rpm: 20, rpd: 50, note: "OpenRouter free models share 50/day (1000/day with $10 credit)" },
 };
